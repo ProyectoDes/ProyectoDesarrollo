@@ -1,6 +1,8 @@
 package mx.bambuybrillo.negocio;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,10 +118,37 @@ class RegistrarCitaTest {
         verificarFalla(cita, "fecha", "Indica una fecha válida.");
     }
 
+    // Reloj fijo en la fecha de hoy a la hora indicada
+    private RegistrarCita registrarALas(String hora) {
+        LocalDate hoy = LocalDate.now(ZONA);
+        Clock reloj = Clock.fixed(hoy.atTime(LocalTime.parse(hora)).atZone(ZONA).toInstant(), ZONA);
+        return new RegistrarCita(repositorio, reloj);
+    }
+
     @Test
     void fechaDeHoyEsValida() {
+        registrar = registrarALas("08:00");
         Cita cita = citaValida();
         cita.setFecha(LocalDate.now(ZONA).toString());
+        assertEquals("Cita registrada correctamente.", registrar.registrar(cita));
+        assertEquals(1, repositorio.guardadas);
+    }
+
+    @Test
+    void horaQueYaPasoHoyFalla() {
+        registrar = registrarALas("14:30");
+        Cita cita = citaValida();
+        cita.setFecha(LocalDate.now(ZONA).toString());
+        verificarFalla(cita, "horaInicio", "Esa hora ya pasó. Elige una hora más tarde.");
+    }
+
+    @Test
+    void horaMasTardeHoyEsValida() {
+        registrar = registrarALas("14:30");
+        Cita cita = citaValida();
+        cita.setFecha(LocalDate.now(ZONA).toString());
+        cita.setHoraInicio("15:00");
+        cita.setHoraFin("16:00");
         assertEquals("Cita registrada correctamente.", registrar.registrar(cita));
         assertEquals(1, repositorio.guardadas);
     }
