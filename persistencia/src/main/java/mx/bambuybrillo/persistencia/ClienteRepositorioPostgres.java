@@ -27,6 +27,9 @@ public class ClienteRepositorioPostgres implements ClienteRepositorio {
     public static final String SQL_ELIMINAR_CITAS = "DELETE FROM citas WHERE id_cliente = ?";
     public static final String SQL_ELIMINAR = "DELETE FROM clientes WHERE id_cliente = ?";
 
+    public static final String SQL_EXISTE_TELEFONO =
+            "SELECT 1 FROM clientes WHERE telefono = ? AND id_cliente <> ?";
+
     private final String url;
     private final String usuario;
     private final String clave;
@@ -39,6 +42,20 @@ public class ClienteRepositorioPostgres implements ClienteRepositorio {
 
     private Connection conectar() throws SQLException {
         return DriverManager.getConnection(url, usuario, clave);
+    }
+
+    @Override
+    public boolean existeTelefono(String telefono, int idClienteExcluir) {
+        try (Connection conexion = conectar();
+             PreparedStatement ps = conexion.prepareStatement(SQL_EXISTE_TELEFONO)) {
+            ps.setString(1, telefono);
+            ps.setInt(2, idClienteExcluir);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo revisar el teléfono del cliente.", e);
+        }
     }
 
     @Override
