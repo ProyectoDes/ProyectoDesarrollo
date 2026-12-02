@@ -1399,6 +1399,8 @@ body:has([role="alertdialog"]) {
 
 /* Mensajes de confirmación del inventario, el alta y la edición de productos */
 #mensaje-inventario,
+#mensaje-clientes,
+#mensaje-historia,
 #form-agregar-producto #mensaje-formulario:not(.error),
 #form-editar-producto #mensaje-formulario:not(.error) {
   margin: 0 0 var(--espacio);
