@@ -9,6 +9,13 @@
   var resumen = document.getElementById('resumen-historia');
   var lista = document.getElementById('lista-registros');
 
+  // Al regresar de añadir observaciones o productos se confirma el cambio
+  var aviso = document.getElementById('mensaje-historia');
+  if (aviso && new URLSearchParams(window.location.search).get('guardado') === '1') {
+    aviso.textContent = 'Observaciones y productos guardados correctamente.';
+    aviso.hidden = false;
+  }
+
   function formatearFecha(iso) {
     var partes = iso.split('-');
     return Number(partes[2]) + ' ' + MESES[Number(partes[1]) - 1] + ' ' + partes[0];
