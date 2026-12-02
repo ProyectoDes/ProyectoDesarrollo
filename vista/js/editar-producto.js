@@ -50,7 +50,10 @@
       valido = false;
     }
     var cantidad = campoCantidad.value.trim();
-    if (!/^\d+$/.test(cantidad)) {
+    if (cantidad === '') {
+      mostrarError('cantidad', 'La cantidad es obligatoria.');
+      valido = false;
+    } else if (!/^\d+$/.test(cantidad)) {
       mostrarError('cantidad', cantidad.charAt(0) === '-'
         ? 'La cantidad no puede ser negativa.'
         : 'La cantidad debe ser un número entero.');
