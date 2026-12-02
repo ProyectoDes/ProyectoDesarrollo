@@ -78,7 +78,7 @@
       })
       .then(function (resultado) {
         if (resultado.ok) {
-          window.location.href = 'clientes.html';
+          window.location.href = 'clientes.html?baja=1';
         } else {
           mostrarError(resultado.cuerpo.error || 'No se pudo dar de baja al cliente.');
           boton.disabled = false;
