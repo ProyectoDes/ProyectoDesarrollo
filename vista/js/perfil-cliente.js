@@ -27,7 +27,7 @@
   function formatearTelefono(texto) {
     var digitos = String(texto || '').replace(/\D/g, '');
     if (digitos.length === 10) {
-      return digitos.slice(0, 2) + ' ' + digitos.slice(2, 6) + ' ' + digitos.slice(6);
+      return digitos.slice(0, 3) + ' ' + digitos.slice(3, 6) + ' ' + digitos.slice(6);
     }
     return texto || '';
   }
@@ -37,11 +37,17 @@
     return Number(partes[2]) + ' ' + MESES[Number(partes[1]) - 1] + ' ' + partes[0];
   }
 
-  function hoyIso() {
-    var hoy = new Date();
-    var mes = String(hoy.getMonth() + 1).padStart(2, '0');
-    var dia = String(hoy.getDate()).padStart(2, '0');
-    return hoy.getFullYear() + '-' + mes + '-' + dia;
+  // Fecha y hora de ahora como "2026-12-02 14:30" para compararla con las citas
+  function ahoraTexto() {
+    var ahora = new Date();
+    var dos = function (n) { return String(n).padStart(2, '0'); };
+    return ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1) + '-' + dos(ahora.getDate())
+      + ' ' + dos(ahora.getHours()) + ':' + dos(ahora.getMinutes());
+  }
+
+  // Una cita ya pasó cuando terminó su hora de fin
+  function yaPaso(cita, ahora) {
+    return cita.fecha + ' ' + String(cita.horaFin || '').slice(0, 5) <= ahora;
   }
 
   function crearElemento(etiqueta, texto, clase) {
@@ -103,10 +109,10 @@
 
   // Primero las citas que vienen (de la más cercana a la más lejana) y luego las pasadas
   function mostrarCitas(citas) {
-    var hoy = hoyIso();
-    var proximas = citas.filter(function (c) { return c.fecha >= hoy; })
+    var ahora = ahoraTexto();
+    var proximas = citas.filter(function (c) { return !yaPaso(c, ahora); })
       .sort(function (a, b) { return (a.fecha + a.horaInicio).localeCompare(b.fecha + b.horaInicio); });
-    var pasadas = citas.filter(function (c) { return c.fecha < hoy; })
+    var pasadas = citas.filter(function (c) { return yaPaso(c, ahora); })
       .sort(function (a, b) { return (b.fecha + b.horaInicio).localeCompare(a.fecha + a.horaInicio); });
 
     if (citas.length === 0) {
