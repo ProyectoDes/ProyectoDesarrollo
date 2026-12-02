@@ -34,21 +34,21 @@ public class RegistrarCliente {
 
     public void validar(Cliente cliente) {
         if (cliente == null) {
-            throw new IllegalArgumentException("Los datos del cliente son obligatorios.");
+            throw new ValidacionException("cliente", "Los datos del cliente son obligatorios.");
         }
 
         String nombre = cliente.getNombreCliente();
         if (nombre == null || nombre.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ingresa el nombre del cliente.");
+            throw new ValidacionException("nombre", "Ingresa el nombre del cliente.");
         }
         if (nombre.trim().length() > LONGITUD_MAX_NOMBRE) {
-            throw new IllegalArgumentException(
+            throw new ValidacionException("nombre",
                     "El nombre no puede pasar de " + LONGITUD_MAX_NOMBRE + " caracteres.");
         }
 
         int edad = cliente.getEdadCliente();
         if (edad < EDAD_MIN || edad > EDAD_MAX) {
-            throw new IllegalArgumentException(
+            throw new ValidacionException("edad",
                     "Ingresa una edad entre " + EDAD_MIN + " y " + EDAD_MAX + ".");
         }
 
@@ -59,7 +59,10 @@ public class RegistrarCliente {
                     && telefono.length() < LONGITUD_TELEFONO) {
                 mensaje += " Faltan " + (LONGITUD_TELEFONO - telefono.length()) + ".";
             }
-            throw new IllegalArgumentException(mensaje);
+            throw new ValidacionException("telefono", mensaje);
+        }
+        if (repositorio.existeTelefono(telefono, cliente.getIdCliente())) {
+            throw new ValidacionException("telefono", "Ya existe un cliente con ese teléfono.");
         }
     }
 }
