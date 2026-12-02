@@ -133,7 +133,8 @@
       })
       .then(function (resultado) {
         if (resultado.ok) {
-          window.location.href = urlHistoria;
+          window.location.href = urlHistoria.indexOf('?') === -1
+            ? urlHistoria : urlHistoria + '&guardado=1';
         } else {
           mostrarError(resultado.cuerpo.error || 'No se pudieron guardar los cambios.');
           botonGuardar.disabled = false;
