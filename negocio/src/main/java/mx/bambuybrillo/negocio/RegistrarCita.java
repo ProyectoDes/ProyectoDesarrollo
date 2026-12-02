@@ -1,5 +1,6 @@
 package mx.bambuybrillo.negocio;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -14,12 +15,19 @@ import mx.bambuybrillo.persistencia.CitaRepositorio;
 public class RegistrarCita {
 
     private static final int MAX_SERVICIO = 60;
-    private static final ZoneId ZONA = ZoneId.of("America/Tijuana");   // ← línea nueva
+    private static final ZoneId ZONA = ZoneId.of("America/Tijuana");
 
     private final CitaRepositorio repositorio;
+    private final Clock reloj;
 
     public RegistrarCita(CitaRepositorio repositorio) {
+        this(repositorio, Clock.system(ZONA));
+    }
+
+    // El reloj se puede cambiar en las pruebas para fijar la fecha y hora actual
+    RegistrarCita(CitaRepositorio repositorio, Clock reloj) {
         this.repositorio = repositorio;
+        this.reloj = reloj;
     }
 
     public String registrar(Cita cita) {
@@ -40,7 +48,7 @@ public class RegistrarCita {
             throw new ValidacionException("cliente", "El cliente seleccionado no está registrado.");
         }
         LocalDate fecha = leerFecha(cita.getFecha());
-        if (fecha.isBefore(LocalDate.now(ZONA))) {
+        if (fecha.isBefore(LocalDate.now(reloj))) {
             throw new ValidacionException("fecha", "La fecha no puede ser anterior a hoy.");
         }
         LocalTime inicio = leerHora(cita.getHoraInicio(), "La hora de inicio", "horaInicio");
@@ -51,6 +59,11 @@ public class RegistrarCita {
         }
         if (!esMediaHora(fin)) {
             throw new ValidacionException("horaFin", "La hora de fin debe ser en punto o y media.");
+        }
+
+        // Si la cita es para hoy, la hora de inicio no puede haber pasado ya
+        if (fecha.equals(LocalDate.now(reloj)) && inicio.isBefore(LocalTime.now(reloj))) {
+            throw new ValidacionException("horaInicio", "Esa hora ya pasó. Elige una hora más tarde.");
         }
 
         if (!fin.isAfter(inicio)) {
