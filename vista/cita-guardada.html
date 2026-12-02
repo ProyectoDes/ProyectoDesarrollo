@@ -11,24 +11,55 @@
   <!-- Pantalla 07 · Éxito al guardar -->
 
   <header>
+    <a href="citas.html" aria-label="Regresar a citas">&larr;</a>
     <h1>Cita guardada</h1>
+    <p>Se agregó a tu agenda</p>
   </header>
 
-  <main>
-    <p role="status" id="mensaje-exito">Cita guardada correctamente</p>
-    <p>La cita ya está en tu agenda del lunes 2 de noviembre de 2026.</p>
-
-    <section id="resumen-cita">
-      <h2>Resumen de la cita</h2>
-      <p><time>10:00 – 11:00</time> <time datetime="2026-11-02">2 nov 2026</time></p>
-      <strong>Ana Martínez</strong>
-      <span>Limpieza facial</span>
+  <main id="cita-guardada">
+    <section id="aviso-exito" role="status">
+      <span class="marca-exito" aria-hidden="true"></span>
+      <h2>Cita agendada</h2>
+      <p id="texto-exito">La cita se guardó correctamente.</p>
     </section>
 
-    <p>Puedes editarla o eliminarla desde Citas.</p>
+    <article id="resumen-guardada" class="tarjeta" hidden>
+      <div class="cliente-cita">
+        <span class="iniciales" id="resumen-iniciales"></span>
+        <div>
+          <strong id="resumen-cliente"></strong>
+          <span id="resumen-servicio-corto"></span>
+        </div>
+      </div>
 
-    <a href="citas.html" id="btn-volver">Volver a citas</a>
+      <dl>
+        <div class="dato dato-fecha">
+          <dt>Fecha</dt>
+          <dd id="resumen-fecha"></dd>
+        </div>
+        <div class="dato dato-horario">
+          <dt>Horario</dt>
+          <dd id="resumen-horario"></dd>
+        </div>
+        <div class="dato dato-servicio">
+          <dt>Servicio</dt>
+          <dd id="resumen-servicio"></dd>
+        </div>
+        <div class="dato dato-productos">
+          <dt>Productos</dt>
+          <dd id="resumen-productos"></dd>
+        </div>
+      </dl>
+    </article>
+
+    <p class="nota">Puedes editarla o eliminarla desde Citas.</p>
+
+    <a href="citas.html" class="boton" id="btn-ver-agenda">Ver en mi agenda</a>
+    <a href="registrar-cita.html" id="btn-otra-cita">Agendar otra cita</a>
+    <a href="inicio.html" id="btn-ir-inicio">Ir al inicio</a>
   </main>
 
+  <script src="js/formato-hora.js"></script>
+  <script src="js/cita-guardada.js"></script>
 </body>
 </html>
