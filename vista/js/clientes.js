@@ -22,11 +22,11 @@
     return letras.toUpperCase();
   }
 
-  // "5512345678" se muestra como "55 1234 5678"
+  // "6861234567" se muestra como "686 123 4567"
   function formatearTelefono(telefono) {
     var digitos = String(telefono || '').replace(/\D/g, '');
     if (digitos.length === 10) {
-      return digitos.slice(0, 2) + ' ' + digitos.slice(2, 6) + ' ' + digitos.slice(6);
+      return digitos.slice(0, 3) + ' ' + digitos.slice(3, 6) + ' ' + digitos.slice(6);
     }
     return telefono || '';
   }
@@ -110,6 +110,13 @@
     evento.preventDefault();
     mostrarClientes();
   });
+
+  // Al regresar de dar de baja a un cliente se confirma el cambio
+  var aviso = document.getElementById('mensaje-clientes');
+  if (aviso && new URLSearchParams(window.location.search).get('baja') === '1') {
+    aviso.textContent = 'Cliente dado de baja correctamente.';
+    aviso.hidden = false;
+  }
 
   cargarClientes();
 })();
