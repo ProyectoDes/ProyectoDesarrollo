@@ -47,6 +47,45 @@
         fin.value = texto(minutosFin);
     }
 
+    // Fecha de hoy en Mexicali/Tijuana con el formato del campo de fecha (aaaa-mm-dd)
+    function hoyEnTijuana() {
+        var partes = {};
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Tijuana', year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date()).forEach(function (parte) {
+            partes[parte.type] = parte.value;
+        });
+        return {
+            fecha: partes.year + '-' + partes.month + '-' + partes.day,
+            minutos: Number(partes.hour) * 60 + Number(partes.minute)
+        };
+    }
+
+    // Si la cita es para hoy, las horas de inicio que ya pasaron no se pueden elegir
+    function bloquearHorasPasadas() {
+        if (!inicio || !campoFecha) {
+            return;
+        }
+        var ahora = hoyEnTijuana();
+        var esHoy = campoFecha.value === ahora.fecha;
+        for (var i = 0; i < inicio.options.length; i++) {
+            var opcion = inicio.options[i];
+            if (!opcion.value) {
+                continue;
+            }
+            var partes = opcion.value.split(':');
+            var minutos = Number(partes[0]) * 60 + Number(partes[1]);
+            opcion.disabled = esHoy && minutos < ahora.minutos;
+        }
+        if (inicio.selectedOptions.length && inicio.selectedOptions[0].disabled) {
+            inicio.value = '';
+            proponerFin();
+        }
+    }
+
+    var campoFecha = document.getElementById('fecha');
+
     if (inicio) {
         llenar(inicio, HORA_APERTURA * 60, HORA_CIERRE * 60 - PASO);
     }
@@ -55,5 +94,10 @@
     }
     if (inicio && fin) {
         inicio.addEventListener('change', proponerFin);
+    }
+    if (campoFecha) {
+        campoFecha.addEventListener('change', bloquearHorasPasadas);
+        campoFecha.addEventListener('input', bloquearHorasPasadas);
+        bloquearHorasPasadas();
     }
 })();
