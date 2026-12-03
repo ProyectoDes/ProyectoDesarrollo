@@ -27,13 +27,24 @@
     return Number(partes[2]) + ' de ' + MESES[Number(partes[1]) - 1] + ' de ' + partes[0];
   }
 
-  function fila(servicio, cantidad) {
+  // Fila del desglose: servicio con barra proporcional, cantidad y porcentaje
+  function fila(servicio, cantidad, totalCitas) {
+    var porcentaje = Math.round(cantidad * 100 / totalCitas);
     var tr = document.createElement('tr');
     var th = document.createElement('th');
     th.scope = 'row';
     th.textContent = servicio;
+    var barra = document.createElement('span');
+    barra.className = 'barra';
+    var relleno = document.createElement('span');
+    relleno.style.width = porcentaje + '%';
+    barra.appendChild(relleno);
+    th.appendChild(barra);
     var td = document.createElement('td');
-    td.textContent = String(cantidad);
+    td.textContent = cantidad === 1 ? '1 cita' : cantidad + ' citas';
+    var detalle = document.createElement('small');
+    detalle.textContent = porcentaje + '%';
+    td.appendChild(detalle);
     tr.appendChild(th);
     tr.appendChild(td);
     return tr;
@@ -75,7 +86,7 @@
       return conteo[b] - conteo[a] || a.localeCompare(b, 'es');
     });
     servicios.forEach(function (servicio) {
-      tabla.appendChild(fila(servicio, conteo[servicio]));
+      tabla.appendChild(fila(servicio, conteo[servicio], enRango.length));
     });
 
     nota.textContent = servicios.length === 0
