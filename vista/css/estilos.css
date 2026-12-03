@@ -994,6 +994,19 @@ main > p.intro,
   cursor: default;
 }
 
+#lista-productos-check small.sin-existencias {
+  color: var(--color-peligro);
+  font-weight: 700;
+}
+
+/* Aviso cuando el producto marcado ya no alcanza; no impide guardar */
+#lista-productos-check .aviso-producto {
+  margin: 0;
+  padding: 0 14px 10px 46px;
+  color: var(--color-peligro);
+  font-size: 0.75rem;
+}
+
 #lista-productos-check .sin-datos {
   padding: 14px;
   text-align: center;
