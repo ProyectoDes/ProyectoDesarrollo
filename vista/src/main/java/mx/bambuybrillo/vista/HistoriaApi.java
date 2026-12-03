@@ -178,7 +178,8 @@ public class HistoriaApi {
         return "{\"id\":" + p.getIdProducto()
                 + ",\"nombre\":\"" + escapar(p.getNombre()) + "\""
                 + ",\"descripcion\":\"" + escapar(p.getDescripcion()) + "\""
-                + ",\"cantidad\":" + p.getCantidad() + "}";
+                + ",\"cantidad\":" + p.getCantidad()
+                + ",\"apartados\":" + p.getApartados() + "}";
     }
 
     private String aJson(RegistroHistoria r) {
