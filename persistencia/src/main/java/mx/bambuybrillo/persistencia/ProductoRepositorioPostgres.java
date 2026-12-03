@@ -24,6 +24,18 @@ public class ProductoRepositorioPostgres implements ProductoRepositorio {
     public static final String SQL_EXISTE_NOMBRE =
             "SELECT 1 FROM productos WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?)) AND activo";
 
+    // Marca como descontados los productos de citas que ya terminaron (hora de Tijuana)
+    // y le resta al inventario lo que se usó. La cantidad nunca baja de 0
+    public static final String SQL_DESCONTAR_CITAS_TERMINADAS =
+            "WITH usados AS ("
+                    + " UPDATE cita_producto cp SET descontado = TRUE FROM citas c"
+                    + " WHERE c.id_cita = cp.id_cita AND NOT cp.descontado"
+                    + " AND (c.fecha + c.hora_fin) <= (now() AT TIME ZONE 'America/Tijuana')"
+                    + " RETURNING cp.id_producto, cp.cantidad_usada),"
+                    + " totales AS (SELECT id_producto, SUM(cantidad_usada) AS total FROM usados GROUP BY id_producto)"
+                    + " UPDATE productos p SET cantidad = GREATEST(p.cantidad - t.total, 0)"
+                    + " FROM totales t WHERE p.id_producto = t.id_producto";
+
     public static final String SQL_LISTAR =
             "SELECT id_producto, nombre, descripcion, cantidad FROM productos WHERE activo ORDER BY nombre";
 
@@ -178,6 +190,16 @@ public class ProductoRepositorioPostgres implements ProductoRepositorio {
         } catch (SQLException e) {
             throw new IllegalStateException(
                     "No se pudo consultar las citas del producto.", e);
+        }
+    }
+
+    @Override
+    public int descontarCitasTerminadas() {
+        try (Connection conexion = conectar();
+             PreparedStatement ps = conexion.prepareStatement(SQL_DESCONTAR_CITAS_TERMINADAS)) {
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudo actualizar el inventario.", e);
         }
     }
 }
