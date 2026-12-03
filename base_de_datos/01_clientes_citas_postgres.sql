@@ -70,6 +70,10 @@ cantidad_usada INTEGER NOT NULL CHECK (cantidad_usada > 0),
 PRIMARY KEY (id_cita, id_producto)
 );
 
+-- descontado: TRUE cuando la cita ya terminó y su producto ya se restó del inventario
+-- (Para bases que ya existían sin esta columna)
+ALTER TABLE cita_producto ADD COLUMN IF NOT EXISTS descontado BOOLEAN NOT NULL DEFAULT FALSE;
+
 CREATE OR REPLACE FUNCTION actualizar_fecha_modificacion()
 RETURNS TRIGGER AS $$
 BEGIN
