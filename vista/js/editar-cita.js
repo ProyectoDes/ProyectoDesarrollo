@@ -137,7 +137,8 @@
           return;
         }
         llenarFormulario(cita, clientes);
-        cargarProductos();
+        // Si la cita todavía no termina, sus productos ya están contados como apartados
+        cargarProductos(new Date(cita.fecha + 'T' + cita.horaFin) > new Date());
       })
       .catch(function () {
         mostrarError('No se pudo cargar la cita.');
@@ -148,7 +149,7 @@
 
   // Marca los productos que ya tiene la cita; se pueden desmarcar o marcar otros.
   // Si no se pueden cargar, no se deja guardar para no borrar los productos de la cita.
-  function cargarProductos() {
+  function cargarProductos(citaPendiente) {
     Promise.all([
       leerJson('/api/productos'),
       leerJson('/api/historia/cita?id=' + encodeURIComponent(idCita))
@@ -159,7 +160,7 @@
         var idsInventario = inventario.map(function (p) { return p.id; });
         var deBaja = usados.filter(function (p) { return idsInventario.indexOf(p.id) === -1; });
         ProductosCita.pintar(listaProductos, inventario,
-          usados.map(function (p) { return p.id; }), deBaja);
+          usados.map(function (p) { return p.id; }), deBaja, citaPendiente);
       })
       .catch(function () {
         ProductosCita.aviso(listaProductos, 'No se pudieron cargar los productos.');
