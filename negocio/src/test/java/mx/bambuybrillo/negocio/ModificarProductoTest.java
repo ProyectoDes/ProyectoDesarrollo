@@ -66,6 +66,14 @@ class ModificarProductoTest {
         public boolean estaEnCitaPendiente(int idProducto, LocalDate hoy, LocalTime ahora) {
             return false;
         }
+
+        int descuentos = 0;
+
+        @Override
+        public int descontarCitasTerminadas() {
+            descuentos++;
+            return 0;
+        }
     }
 
     private RepositorioFalso repositorio;
