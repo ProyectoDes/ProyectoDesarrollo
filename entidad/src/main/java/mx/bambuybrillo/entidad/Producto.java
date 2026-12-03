@@ -6,6 +6,8 @@ public class Producto {
     private String nombre;
     private String descripcion;
     private int cantidad;
+    // Unidades marcadas en citas que todavía no terminan (aún no se restan del inventario)
+    private int apartados;
 
     public Producto() {
     }
@@ -47,5 +49,13 @@ public class Producto {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public int getApartados() {
+        return apartados;
+    }
+
+    public void setApartados(int apartados) {
+        this.apartados = apartados;
     }
 }
