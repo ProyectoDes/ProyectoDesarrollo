@@ -37,6 +37,13 @@ public class CitaRepositorioPostgres implements CitaRepositorio {
             "UPDATE citas SET id_cliente = ?, fecha = ?::date, hora_inicio = ?::time, "
                     + "hora_fin = ?::time, servicio = ? WHERE id_cita = ?";
 
+    // Al editar quita los productos que se desmarcaron. Solo toca productos activos:
+    // los que ya se dieron de baja no salen en la pantalla y se quedan en la historia clinica
+    public static final String SQL_QUITAR_PRODUCTOS_DESMARCADOS =
+            "DELETE FROM cita_producto cp USING productos p "
+                    + "WHERE cp.id_cita = ? AND p.id_producto = cp.id_producto AND p.activo "
+                    + "AND NOT (cp.id_producto = ANY (?))";
+
     public static final String SQL_LISTAR_CLIENTES =
             "SELECT id_cliente, nombre FROM clientes ORDER BY nombre";
 
@@ -107,15 +114,36 @@ public class CitaRepositorioPostgres implements CitaRepositorio {
 
     @Override
     public void actualizar(Cita cita) {
-        try (Connection conexion = conectar();
-             PreparedStatement ps = conexion.prepareStatement(SQL_ACTUALIZAR)) {
-            ps.setInt(1, cita.getIdCliente());
-            ps.setString(2, cita.getFecha());
-            ps.setString(3, cita.getHoraInicio());
-            ps.setString(4, cita.getHoraFin());
-            ps.setString(5, cita.getServicio());
-            ps.setInt(6, cita.getIdCita());
-            ps.executeUpdate();
+        try (Connection conexion = conectar()) {
+            conexion.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = conexion.prepareStatement(SQL_ACTUALIZAR)) {
+                    ps.setInt(1, cita.getIdCliente());
+                    ps.setString(2, cita.getFecha());
+                    ps.setString(3, cita.getHoraInicio());
+                    ps.setString(4, cita.getHoraFin());
+                    ps.setString(5, cita.getServicio());
+                    ps.setInt(6, cita.getIdCita());
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = conexion.prepareStatement(SQL_QUITAR_PRODUCTOS_DESMARCADOS)) {
+                    ps.setInt(1, cita.getIdCita());
+                    ps.setArray(2, conexion.createArrayOf("integer", cita.getProductos().toArray()));
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = conexion.prepareStatement(SQL_GUARDAR_PRODUCTO)) {
+                    for (int idProducto : cita.getProductos()) {
+                        ps.setInt(1, cita.getIdCita());
+                        ps.setInt(2, idProducto);
+                        ps.addBatch();
+                    }
+                    ps.executeBatch();
+                }
+                conexion.commit();
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo actualizar la cita.", e);
         }
