@@ -63,12 +63,12 @@
         <small>Usa este campo si el servicio no aparece en las opciones preestablecidas.</small>
       </div>
 
-      <div>
-        <label for="productos">Productos</label>
-        <select id="productos" name="productos" multiple>
-        </select>
-        <small id="ayuda-productos">Cargando productos del inventario...</small>
-      </div>
+      <fieldset id="campo-productos">
+        <legend>Productos usados</legend>
+        <ul id="lista-productos-check">
+          <li class="sin-datos">Cargando productos...</li>
+        </ul>
+      </fieldset>
 
       <button type="submit" id="btn-guardar">Guardar</button>
     </form>
@@ -76,6 +76,7 @@
 
   <script src="js/formato-hora.js"></script>
   <script src="js/horas-media-hora.js"></script>
+  <script src="js/productos-cita.js"></script>
   <script src="js/registrar-cita.js"></script>
 </body>
 </html>
