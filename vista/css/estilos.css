@@ -1609,3 +1609,105 @@ body:has([role="alertdialog"]) {
   text-align: center;
   text-decoration: none;
 }
+
+/* Reportes: periodo en dos columnas, resumen y desglose en tarjetas */
+
+#form-periodo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+#form-periodo input {
+  padding-inline: 10px;
+  margin-bottom: 12px;
+}
+
+#resumen,
+#desglose {
+  margin-bottom: var(--espacio);
+  padding: var(--espacio);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+}
+
+#resumen {
+  text-align: center;
+}
+
+#total-reporte {
+  margin: 0;
+  color: var(--color-primario);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+#periodo-reporte {
+  margin: 4px 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+#desglose h2 {
+  margin-bottom: 8px;
+}
+
+#desglose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#tabla-servicios tr + tr th,
+#tabla-servicios tr + tr td {
+  border-top: 1px solid var(--color-linea);
+}
+
+#tabla-servicios th,
+#tabla-servicios td {
+  padding: 10px 0;
+  vertical-align: top;
+}
+
+#tabla-servicios th {
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#tabla-servicios td {
+  width: 72px;
+  padding-left: 12px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#tabla-servicios td small {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+#tabla-servicios .barra {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--color-menu);
+  overflow: hidden;
+}
+
+#tabla-servicios .barra span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-acento);
+}
+
+#nota-reporte {
+  margin: 8px 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+}
