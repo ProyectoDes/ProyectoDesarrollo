@@ -30,4 +30,8 @@ public interface ProductoRepositorio {
 
     // Revisa si el producto está en alguna cita que todavía no pasa
     boolean estaEnCitaPendiente(int idProducto, LocalDate hoy, LocalTime ahora);
+
+    // Resta del inventario los productos de las citas que ya terminaron y que no se habían
+    // descontado. Cada producto de una cita se descuenta una sola vez. Regresa cuántos descontó
+    int descontarCitasTerminadas();
 }
