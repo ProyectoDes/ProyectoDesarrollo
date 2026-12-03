@@ -38,7 +38,12 @@
   function crearRegistro(registro) {
     var item = document.createElement('li');
 
-    var fecha = crearElemento('time', formatearFecha(registro.fecha));
+    // Fecha y hora de la cita, para distinguir dos citas del mismo día
+    var texto = formatearFecha(registro.fecha);
+    if (registro.horaInicio && window.FormatoHora) {
+      texto += ' · ' + window.FormatoHora.rango(registro.horaInicio, registro.horaFin);
+    }
+    var fecha = crearElemento('time', texto);
     fecha.setAttribute('datetime', registro.fecha);
     item.appendChild(fecha);
 
