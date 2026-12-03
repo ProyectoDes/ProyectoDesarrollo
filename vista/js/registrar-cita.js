@@ -1,8 +1,7 @@
 (function () {
   var formulario = document.getElementById('form-registrar-cita');
   var selectCliente = document.getElementById('cliente');
-  var selectProductos = document.getElementById('productos');
-  var ayudaProductos = document.getElementById('ayuda-productos');
+  var listaProductos = document.getElementById('lista-productos-check');
   var botonGuardar = document.getElementById('btn-guardar');
 
   var aviso = document.createElement('p');
@@ -35,7 +34,7 @@
       });
   }
 
-  // Llena la lista con los productos que hay en el inventario
+  // Una casilla por producto del inventario; se pueden marcar varios
   function cargarProductos() {
     fetch('/api/productos')
       .then(function (respuesta) {
@@ -45,44 +44,11 @@
         return respuesta.json();
       })
       .then(function (productos) {
-        selectProductos.innerHTML = '';
-        productos.forEach(function (producto) {
-          var opcion = document.createElement('option');
-          opcion.value = producto.id;
-          opcion.textContent = producto.nombre + ' (' + producto.cantidad + ')';
-          selectProductos.appendChild(opcion);
-        });
-        if (productos.length === 0) {
-          ayudaProductos.textContent = 'No hay productos en el inventario.';
-        } else {
-          ayudaProductos.textContent = 'Opcional. Puedes elegir varios; entre paréntesis está lo que hay en existencia.';
-        }
+        ProductosCita.pintar(listaProductos, productos, []);
       })
       .catch(function () {
-        ayudaProductos.textContent = 'No se pudo cargar el inventario.';
+        ProductosCita.aviso(listaProductos, 'No se pudo cargar el inventario.');
       });
-  }
-
-  function productosElegidos() {
-    var ids = [];
-    for (var i = 0; i < selectProductos.options.length; i++) {
-      if (selectProductos.options[i].selected) {
-        ids.push(selectProductos.options[i].value);
-      }
-    }
-    return ids.join(',');
-  }
-
-  // Nombres de los productos elegidos, sin la existencia entre paréntesis
-  function nombresProductosElegidos() {
-    var nombres = [];
-    for (var i = 0; i < selectProductos.options.length; i++) {
-      var opcion = selectProductos.options[i];
-      if (opcion.selected) {
-        nombres.push(opcion.textContent.replace(/\s*\(\d+\)$/, ''));
-      }
-    }
-    return nombres;
   }
 
   // Guarda los datos de la cita para mostrarlos en la pantalla de cita guardada
@@ -95,7 +61,7 @@
       horaInicio: document.getElementById('hora-inicio').value,
       horaFin: document.getElementById('hora-fin').value,
       servicio: personalizado || document.getElementById('servicio').value,
-      productos: nombresProductosElegidos()
+      productos: ProductosCita.nombres(listaProductos)
     };
     try {
       window.sessionStorage.setItem('byb-cita-guardada', JSON.stringify(resumen));
@@ -117,7 +83,7 @@
     datos.set('servicio', document.getElementById('servicio').value);
     datos.set('servicio_personalizado',
       document.getElementById('servicio-personalizado').value);
-    datos.set('productos', productosElegidos());
+    datos.set('productos', ProductosCita.ids(listaProductos));
 
     fetch('/api/citas', {
       method: 'POST',
