@@ -38,11 +38,16 @@ public class CitaRepositorioPostgres implements CitaRepositorio {
                     + "hora_fin = ?::time, servicio = ? WHERE id_cita = ?";
 
     // Al editar quita los productos que se desmarcaron. Solo toca productos activos:
-    // los que ya se dieron de baja no salen en la pantalla y se quedan en la historia clinica
+    // los que ya se dieron de baja no salen en la pantalla y se quedan en la historia clinica.
+    // Si el producto ya se habia descontado del inventario, se regresa lo que se uso
     public static final String SQL_QUITAR_PRODUCTOS_DESMARCADOS =
-            "DELETE FROM cita_producto cp USING productos p "
-                    + "WHERE cp.id_cita = ? AND p.id_producto = cp.id_producto AND p.activo "
-                    + "AND NOT (cp.id_producto = ANY (?))";
+            "WITH quitados AS ("
+                    + " DELETE FROM cita_producto cp USING productos p"
+                    + " WHERE cp.id_cita = ? AND p.id_producto = cp.id_producto AND p.activo"
+                    + " AND NOT (cp.id_producto = ANY (?))"
+                    + " RETURNING cp.id_producto, cp.cantidad_usada, cp.descontado)"
+                    + " UPDATE productos p SET cantidad = p.cantidad + q.cantidad_usada"
+                    + " FROM quitados q WHERE p.id_producto = q.id_producto AND q.descontado";
 
     public static final String SQL_LISTAR_CLIENTES =
             "SELECT id_cliente, nombre FROM clientes ORDER BY nombre";
