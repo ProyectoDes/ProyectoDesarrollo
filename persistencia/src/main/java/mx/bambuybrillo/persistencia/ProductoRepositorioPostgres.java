@@ -36,8 +36,14 @@ public class ProductoRepositorioPostgres implements ProductoRepositorio {
                     + " UPDATE productos p SET cantidad = GREATEST(p.cantidad - t.total, 0)"
                     + " FROM totales t WHERE p.id_producto = t.id_producto";
 
+    // apartados: unidades marcadas en citas que todavía no terminan
     public static final String SQL_LISTAR =
-            "SELECT id_producto, nombre, descripcion, cantidad FROM productos WHERE activo ORDER BY nombre";
+            "SELECT p.id_producto, p.nombre, p.descripcion, p.cantidad, "
+                    + "(SELECT COALESCE(SUM(cp.cantidad_usada), 0) FROM cita_producto cp "
+                    + "JOIN citas c ON c.id_cita = cp.id_cita "
+                    + "WHERE cp.id_producto = p.id_producto AND NOT cp.descontado "
+                    + "AND (c.fecha + c.hora_fin) > (now() AT TIME ZONE 'America/Tijuana')) AS apartados "
+                    + "FROM productos p WHERE p.activo ORDER BY p.nombre";
 
     public static final String SQL_BUSCAR_POR_ID =
             "SELECT id_producto, nombre, descripcion, cantidad FROM productos WHERE id_producto = ? AND activo";
@@ -92,11 +98,13 @@ public class ProductoRepositorioPostgres implements ProductoRepositorio {
              PreparedStatement ps = conexion.prepareStatement(SQL_LISTAR);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                productos.add(new Producto(
+                Producto producto = new Producto(
                         rs.getInt("id_producto"),
                         rs.getString("nombre"),
                         rs.getString("descripcion"),
-                        rs.getInt("cantidad")));
+                        rs.getInt("cantidad"));
+                producto.setApartados(rs.getInt("apartados"));
+                productos.add(producto);
             }
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar el inventario.", e);
