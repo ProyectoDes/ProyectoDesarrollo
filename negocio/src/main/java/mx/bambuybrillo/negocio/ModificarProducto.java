@@ -18,6 +18,8 @@ public class ModificarProducto {
         if (idProducto <= 0) {
             throw new IllegalArgumentException("El producto a modificar no existe.");
         }
+        // La cantidad que se edita ya debe traer descontado lo de las citas que pasaron
+        repositorio.descontarCitasTerminadas();
         return repositorio.buscarPorId(idProducto)
                 .orElseThrow(() -> new IllegalArgumentException("El producto ya no existe."));
     }
