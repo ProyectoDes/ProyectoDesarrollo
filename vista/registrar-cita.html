@@ -49,10 +49,35 @@
         <label for="servicio">Servicio</label>
         <select id="servicio" name="servicio">
           <option value="">Selecciona un servicio</option>
-          <option value="Limpieza facial">Limpieza facial</option>
-          <option value="Manicure">Manicure</option>
-          <option value="Depilación">Depilación</option>
-          <option value="Masaje relajante">Masaje relajante</option>
+          <optgroup label="Faciales y piel">
+            <option value="Limpieza facial">Limpieza facial</option>
+            <option value="Facial hidratante">Facial hidratante</option>
+            <option value="Facial para acné">Facial para acné</option>
+            <option value="Peeling químico">Peeling químico</option>
+            <option value="Microdermoabrasión">Microdermoabrasión</option>
+            <option value="Hydrafacial">Hydrafacial</option>
+            <option value="Dermapen">Dermapen</option>
+          </optgroup>
+          <optgroup label="Cejas y pestañas">
+            <option value="Diseño de cejas">Diseño de cejas</option>
+            <option value="Laminado de cejas">Laminado de cejas</option>
+            <option value="Lifting de pestañas">Lifting de pestañas</option>
+            <option value="Extensiones de pestañas">Extensiones de pestañas</option>
+          </optgroup>
+          <optgroup label="Depilación">
+            <option value="Depilación">Depilación</option>
+            <option value="Depilación con cera">Depilación con cera</option>
+            <option value="Depilación de bozo">Depilación de bozo</option>
+          </optgroup>
+          <optgroup label="Corporal">
+            <option value="Masaje relajante">Masaje relajante</option>
+            <option value="Masaje reductivo">Masaje reductivo</option>
+            <option value="Drenaje linfático">Drenaje linfático</option>
+            <option value="Exfoliación corporal">Exfoliación corporal</option>
+          </optgroup>
+          <optgroup label="Manos">
+            <option value="Manicure">Manicure</option>
+          </optgroup>
         </select>
         <p class="error" id="error-servicio" hidden></p>
       </div>
