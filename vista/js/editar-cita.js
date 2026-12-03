@@ -12,6 +12,7 @@
   var selectServicio = document.getElementById('servicio');
   var campoPersonalizado = document.getElementById('servicio-personalizado');
   var botonGuardar = document.getElementById('btn-guardar');
+  var listaProductos = document.getElementById('lista-productos-check');
   var textoCliente = document.querySelector('main > p strong');
   var textoDetalle = document.querySelector('main > p small');
   var avisoHorario = document.getElementById('aviso-horario-ocupado');
@@ -132,12 +133,38 @@
         if (!cita) {
           mostrarError('La cita ya no existe.');
           botonGuardar.disabled = true;
+          ProductosCita.aviso(listaProductos, 'La cita ya no existe.');
           return;
         }
         llenarFormulario(cita, clientes);
+        cargarProductos();
       })
       .catch(function () {
         mostrarError('No se pudo cargar la cita.');
+        botonGuardar.disabled = true;
+        ProductosCita.aviso(listaProductos, 'No se pudo cargar la cita.');
+      });
+  }
+
+  // Marca los productos que ya tiene la cita; se pueden desmarcar o marcar otros.
+  // Si no se pueden cargar, no se deja guardar para no borrar los productos de la cita.
+  function cargarProductos() {
+    Promise.all([
+      leerJson('/api/productos'),
+      leerJson('/api/historia/cita?id=' + encodeURIComponent(idCita))
+    ])
+      .then(function (respuestas) {
+        var inventario = respuestas[0];
+        var usados = respuestas[1].productos || [];
+        var idsInventario = inventario.map(function (p) { return p.id; });
+        var deBaja = usados.filter(function (p) { return idsInventario.indexOf(p.id) === -1; });
+        ProductosCita.pintar(listaProductos, inventario,
+          usados.map(function (p) { return p.id; }), deBaja);
+      })
+      .catch(function () {
+        ProductosCita.aviso(listaProductos, 'No se pudieron cargar los productos.');
+        mostrarError('No se pudieron cargar los productos de la cita. Recarga la página.');
+        botonGuardar.disabled = true;
       });
   }
 
@@ -154,6 +181,7 @@
     datos.set('hora_fin', campoFin.value);
     datos.set('servicio', selectServicio.value);
     datos.set('servicio_personalizado', campoPersonalizado.value);
+    datos.set('productos', ProductosCita.ids(listaProductos));
 
     fetch('/api/citas/' + encodeURIComponent(campoId.value), {
       method: 'PUT',
